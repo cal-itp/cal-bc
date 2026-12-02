@@ -1,4 +1,6 @@
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models.functions import Lower
 from django_prose_editor.fields import ProseEditorField
 from taggit.managers import TaggableManager
 
@@ -320,14 +322,32 @@ class Field(models.Model):
     position = models.PositiveIntegerField(default=0, null=False, db_index=True)
     unit = models.CharField(blank=True)
     display_type = models.IntegerField(choices=FieldDisplayType.choices, null=False, default=FieldDisplayType.NOT_REQUIRED, db_index=True)
-
+    group = models.ForeignKey(Group, null=False, on_delete=models.CASCADE) #, editable=False
     objects = FieldManager()
 
     class Meta:
         ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(
+                "group",
+                Lower("cell"),
+                name="unique_cell_per_group",
+                violation_error_code="duplicated_cell",
+                violation_error_message="Duplicated cell; it must be unique within the group.",
+            )
+        ]
 
     def __str__(self):
         return f"{self.position + 1!s} - {self.name} ({self.unit})" if self.unit else f"{self.position + 1!s} - {self.name}"
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        self.group_id = self.row.group_id
+        super().save(*args, **kwargs)
+    # def validate_unique(exclude=None):
+    #     exists = Field.objects.filter(cell__iexact=self.cell, row__group_id=self.row.group_id).exclude(id=self.id).exists()
+    #     if exists:
+    #         raise ValidationError({"cell": "Model Save Duplicated cell; it must be unique within the group."})
 
     @property
     def required(self):
@@ -340,6 +360,13 @@ class Field(models.Model):
     def selected_choice(self):
         choice = Choice.objects.selected().filter(choice_group__field=self).first()
         return choice.value if choice else ""
+
+    def clean(self):
+        print("******* Field model clean")
+        super().clean()
+        exists = Field.objects.filter(cell__iexact=self.cell, row__group_id=self.row.group_id).exclude(id=self.id).exists()
+        if exists:
+            raise ValidationError({"cell": "Model Save Duplicated cell; it must be unique within the group."})
 
 
 class ChoiceGroup(models.Model):
