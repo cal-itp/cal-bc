@@ -1,0 +1,13 @@
+{% load svg %}
+
+{% if form.errors %}
+    {% for field, errors in form.errors.items %}
+        <c-input-error errors=errors/>
+    {% endfor %}
+{% endif %}
+
+{% with project=object.project %}
+<hx-partial hx-target="#project-bc-ratio-value" class="hidden">
+    {% include "projects/_bc_ratio.html" %}
+</hx-partial>
+{% endwith %}
