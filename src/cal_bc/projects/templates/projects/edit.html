@@ -55,6 +55,8 @@
 
         <form id="subsection-form" method="post" hx-boost="true" class="mx-auto max-w-7xl pb-20 px-6 lg:px-8">
             {% csrf_token %}
+            {{ formset.management_form }}
+            {{ formset.non_form_errors }}
 
             {% if table_page %}
                 <section>
