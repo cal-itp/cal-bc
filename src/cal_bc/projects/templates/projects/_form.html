@@ -43,16 +43,17 @@
                                     form=form
                                     field=field
                                     calculation=calculation
-                                    input_error_classes="{% if form.errors %} invalid:border-red-700 invalid:focus:border-red-700 invalid:focus:outline-red-400{% endif %}"
                                 />
                             {% else %}
                                 <c-input-textbox
                                     form=form
                                     field=field
                                     calculation=calculation
-                                    input_error_classes="{% if form.errors %} border-red-700 focus-within:border-red-700 focus-within:outline-red-400 {% endif %}"
                                 />
                             {% endif %}
+                            <div id="field-{% firstof form.initial.field.pk form.instance.field.pk %}-errors">
+                                <c-input-error :errors=field.errors />
+                            </div>
                         {% endfor %}
                     </div>
                 {% endif %}
@@ -101,13 +102,10 @@
                     {% endfor %}
                 {% endwith %}
                 {% with formset|find_formset_row_errors:row as errors %}
-                    {% if errors %}
-                        <div></div>
-                        <div class="mt-1 mb-2 text-red-700 col-start-2 col-span-{{ subsection_column_count }} flex items-start">
-                            {% svg 'projects/warning' alt="error" class="h-6 w-auto" %}<span class="ml-2">{{ errors }}</span>
-                        </div>
-                    {% else %}
-                    {% endif %}
+                    <div></div>
+                    <div id="field-{% firstof form.initial.field.pk form.instance.field.pk %}-errors" class="col-start-2 col-span-{{ subsection_column_count }}">
+                        <c-input-error :errors=errors />
+                    </div>
                 {% endwith %}
             {% else %}
                 {% with show_errors="True" row_field_count=row.field_set.count %}

@@ -461,6 +461,7 @@ class TestProjectSubsectionViews:
 
         assert response.status_code == 200
         dom = parse_html(str(response.content))
+        assert "Enter a number between 0 and 100 on Induced Trips." in str(response.content)
         assert query_by_text(dom, "Enter a number between 0 and 100 on Induced Trips.")
 
         assert Input.objects.filter(field=induced_trips_field).count() == 0
