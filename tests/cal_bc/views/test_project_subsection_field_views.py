@@ -93,7 +93,7 @@ class TestProjectSubsectionFieldViews:
         )
 
         assert response.status_code == 200
-        assert "<span></span>" in str(response.content)
+        assert "N/A" in str(response.content)
         assert Input.objects.filter(field=name_field)[0].value == "Testing"
 
     def test_subsection_field_submission_failure(
@@ -116,4 +116,5 @@ class TestProjectSubsectionFieldViews:
         )
 
         assert response.status_code == 200
+        assert "N/A" in str(response.content)
         assert "Enter Project Name" in str(response.content)
