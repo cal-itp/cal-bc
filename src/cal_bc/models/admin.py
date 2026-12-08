@@ -7,7 +7,7 @@ from django.db import transaction
 from django.urls import reverse
 from django.utils.html import format_html
 
-from cal_bc.models.forms.model import ChoiceForm, FieldForm
+from cal_bc.models.forms.model import ChoiceForm, FieldColumnForm, FieldForm
 from cal_bc.models.models.model import (
     Choice,
     ChoiceGroup,
@@ -50,13 +50,17 @@ class ChoiceGroupInline(nested_admin.SortableHiddenMixin, nested_admin.NestedTab
 
 class FieldColumnInline(nested_admin.NestedTabularInline):
     model = Field.column.through
+    form = FieldColumnForm
     extra = 0
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
-        if db_field.name == "column" and request.resolver_match.kwargs:
-            kwargs["queryset"] = Column.objects.filter(
-                column_group__group=request.resolver_match.kwargs["object_id"]
-            )
+        if db_field.name == "column":
+            if not request.resolver_match.kwargs:
+                kwargs["queryset"] = Column.objects.none()
+            else:
+                kwargs["queryset"] = Column.objects.filter(
+                    column_group__group=request.resolver_match.kwargs["object_id"]
+                )
         return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
 

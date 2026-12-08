@@ -250,7 +250,7 @@ class ColumnGroup(models.Model):
         ordering = ["position"]
 
     def __str__(self):
-        return f"Column Group: {self.position + 1!s} - {self.name}" if self.name else f"Column Group {self.position + 1!s}"
+        return f"Column Group: {self.position + 1!s} - {self.name}" if self.name else f"Column Group: {self.position + 1!s}"
 
 
 class Column(models.Model):
@@ -259,10 +259,10 @@ class Column(models.Model):
     position = models.PositiveIntegerField(default=0, null=False, db_index=True)
 
     class Meta:
-        ordering = ["position"]
+        ordering = ["column_group__position", "position"]
 
     def __str__(self):
-        return f"{self.position + 1!s} - {self.name}"
+        return self.name
 
 
 class FieldColumn(models.Model):

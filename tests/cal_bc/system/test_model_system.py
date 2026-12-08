@@ -208,11 +208,7 @@ class TestModelSystem:
         page.close()
 
     def test_version_url(self, page: Page, channels_live_server: ChannelsLiveServer, cal_bc_sketch_url: str, cal_bc_corridor_url: str) -> None:
-        page.goto(f"{channels_live_server.http_url}{reverse_lazy('admin:index')}")
-        page.wait_for_selector("text=Cal-B/C Admin")
-        page.locator(".app-models").get_by_role("rowheader", name="Models").get_by_role("link", name="Models", exact=True).click()
-        page.get_by_role("link", name="Add model").click()
-
+        page.goto(f"{channels_live_server.http_url}{reverse_lazy('admin:models_model_add')}")
         page.get_by_label("Name").fill("Sketch")
         page.get_by_label("Description").fill("Caltrans’s California Benefit/Cost Analysis tool")
         page.get_by_label("Tags").fill("Highway, Transit")
@@ -265,11 +261,7 @@ class TestModelSystem:
         page.close()
 
     def test_version_file_upload(self, page: Page, channels_live_server: ChannelsLiveServer, cal_bc_corridor_url: str, cal_bc_sketch_xls: str) -> None:
-        page.goto(f"{channels_live_server.http_url}{reverse_lazy('admin:index')}")
-        page.wait_for_selector("text=Cal-B/C Admin")
-        page.locator(".app-models").get_by_role("rowheader", name="Models").get_by_role("link", name="Models", exact=True).click()
-        page.get_by_role("link", name="Add model").click()
-
+        page.goto(f"{channels_live_server.http_url}{reverse_lazy('admin:models_model_add')}")
         page.get_by_label("Name").fill("Sketch")
         page.get_by_label("Description").fill("Caltrans’s California Benefit/Cost Analysis tool")
         page.get_by_label("Tags").fill("Highway, Transit")
@@ -297,11 +289,7 @@ class TestModelSystem:
         page.close()
 
     def test_cell_validation(self, page: Page, channels_live_server: ChannelsLiveServer, cal_bc_sketch_url: str) -> None:
-        page.goto(f"{channels_live_server.http_url}{reverse_lazy('admin:index')}")
-        page.wait_for_selector("text=Cal-B/C Admin")
-        page.locator(".app-models").get_by_role("rowheader", name="Models").get_by_role("link", name="Models", exact=True).click()
-        page.get_by_role("link", name="Add model").click()
-
+        page.goto(f"{channels_live_server.http_url}{reverse_lazy('admin:models_model_add')}")
         page.get_by_label("Name").fill("Sketch")
         page.get_by_label("Description").fill("Caltrans’s California Benefit/Cost Analysis tool")
         page.get_by_label("Tags").fill("Highway, Transit")
@@ -366,4 +354,76 @@ class TestModelSystem:
         version.versionfile.versionfilesheet_set.all().delete()
         page.get_by_role("button", name="Save and continue editing").click()
         page.wait_for_selector("text=The group “1 - General Information” was changed successfully. You may edit it again below.")
+        page.close()
+
+    def test_field_column_validation(self, page: Page, channels_live_server: ChannelsLiveServer, cal_bc_sketch_url: str) -> None:
+        page.goto(f"{channels_live_server.http_url}{reverse_lazy('admin:models_model_add')}")
+        page.get_by_label("Name").fill("Sketch")
+        page.get_by_label("Description").fill("Caltrans’s California Benefit/Cost Analysis tool")
+        page.get_by_label("Tags").fill("Highway, Transit")
+        page.locator(":text('Versions') ~ table tbody tr").nth(0).locator("td").nth(1).locator("input").fill("8.1")
+        page.locator(":text('Versions') ~ table tbody tr").nth(0).locator("td").nth(2).locator("input").fill(cal_bc_sketch_url)
+        page.get_by_role("button", name="Save and continue editing").click()
+        page.wait_for_selector("text=The model “Sketch” was added successfully. You may edit it again below.")
+     
+        page.get_by_role("link", name="View", exact=True).click()
+        page.wait_for_selector("text=Change version")
+        page.get_by_label("Model").select_option("Sketch")
+        page.get_by_label("Name").first.fill("8.1")
+        page.get_by_label("Url").fill(cal_bc_sketch_url)
+        page.get_by_role("button", name="Save", exact=True).click()
+        page.wait_for_selector("text=The version “8.1” was changed successfully")
+
+        page.locator("#result_list").get_by_role("link", name="8.1", exact=True).click()
+        page.locator(":text('Section: #1') + fieldset").get_by_label("Code").nth(0).fill("1")
+        page.locator(":text('Section: #1') + fieldset").get_by_label("Name").nth(0).fill("Project Costs")
+        page.locator(":text('Subsection: #1') + fieldset").get_by_label("Code").nth(0).fill("E")
+        page.locator(":text('Subsection: #1') + fieldset").get_by_label("Name").nth(0).fill("Project Costs")
+        page.locator(":text('Groups') ~ table tbody tr").nth(0).locator("td").nth(1).locator("input").fill("Construction Period Costs")
+        page.get_by_role("button", name="Save and continue editing").click()
+        page.wait_for_selector("text=The version “8.1” was changed successfully. You may edit it again below.")
+        
+        page.locator(":text('Groups') ~ table tbody tr").get_by_role("link", name="Change").click()
+        page.locator(":text('Column groups') ~ table tbody tr").nth(0).locator("td").nth(1).locator("input").fill("Direct Project Initial Costs")
+        page.locator(":text('Columns') ~ table tbody tr").nth(0).locator("td").nth(1).locator("input").fill("Project Support")
+        page.get_by_role("link", name="Add another Column", exact=True).click()
+        page.locator(":text('Columns') ~ table tbody tr").nth(1).locator("td").nth(1).locator("input").fill("Right Of Way")
+        page.get_by_role("button", name="Save and continue editing").click()
+        page.wait_for_selector("text=The group “1 - Construction Period Costs” was changed successfully. You may edit it again below.")
+        
+        page.locator(":text('Row: #1') + fieldset").get_by_label("Name").nth(0).fill("Yr 1")
+        page.locator(":text('Field: #1') + fieldset").get_by_label("Name").nth(0).fill("Project Support Year 1")
+        page.locator(":text('Field: #1') + fieldset").get_by_label("Cell").nth(0).fill("1) Project Information!W15")
+        page.locator(":text('Field column') ~ table tbody tr").get_by_role("link", name="Add another Field Column").click()
+        page.locator(":text('Field column') ~ table select").nth(0).select_option("Project Support")
+        
+        page.get_by_role("link", name="Add another Field", exact=True).click()
+        page.locator(":text('Field: #2') + fieldset").get_by_label("Name").nth(0).fill("Right Of Way Year 1")
+        page.locator(":text('Field: #2') + fieldset").get_by_label("Cell").nth(0).fill("1) Project Information!X15")
+        page.locator(":text('Field column') ~ table tbody tr").get_by_role("link", name="Add another Field Column").click()
+        page.locator("#id_row_set-0-field_set-1-fieldcolumn-0-column").select_option("Right Of Way")
+        page.get_by_role("button", name="Save and continue editing").click()
+        page.wait_for_selector("text=The group “1 - Construction Period Costs” was changed successfully. You may edit it again below.")
+        
+        page.get_by_role("link", name="Add another Row", exact=True).click()
+        page.locator(":text('Row: #2') + fieldset").get_by_label("Name").nth(0).fill("Yr 2")
+        page.locator(":text('Field: #1') + fieldset").get_by_label("Name").nth(0).fill("Project Support Year 2")
+        page.locator(":text('Field: #1') + fieldset").get_by_label("Cell").nth(0).fill("1) Project Information!W16")
+        page.locator(":text('Field column') ~ table tbody tr").get_by_role("link", name="Add another Field Column").click()
+        page.locator("#id_row_set-1-field_set-0-fieldcolumn-0-column").select_option("Project Support")
+        page.get_by_role("button", name="Save and continue editing").click()
+        page.wait_for_selector("text=The group “1 - Construction Period Costs” was changed successfully. You may edit it again below.")
+
+        page.locator("#row_set-1-field_set-group").get_by_role("link", name="Add another Field", exact=True).click()
+        page.locator(":text('Field: #2') + fieldset").get_by_label("Name").nth(0).fill("Right Of Way Year 2")
+        page.locator(":text('Field: #2') + fieldset").get_by_label("Cell").nth(0).fill("1) Project Information!X15")
+        page.locator(":text('Field column') ~ table tbody tr").get_by_role("link", name="Add another Field Column").click()
+        page.locator("#id_row_set-1-field_set-1-fieldcolumn-0-column").select_option("Project Support")
+        page.get_by_role("button", name="Save and continue editing").click()
+        page.wait_for_selector("text=Please correct the error below.")
+        page.wait_for_selector("text=This column was already selected by another field at the same row.")
+
+        page.locator("#id_row_set-1-field_set-1-fieldcolumn-0-column").select_option("Right Of Way")
+        page.get_by_role("button", name="Save", exact=True).click()
+        page.wait_for_selector("text=The group “1 - Construction Period Costs” was changed successfully")
         page.close()

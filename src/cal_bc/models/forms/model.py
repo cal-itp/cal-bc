@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from django.forms import ModelForm
 from django.utils.translation import gettext as _
 
-from cal_bc.models.models.model import Choice, Subsection
+from cal_bc.models.models.model import Choice, FieldColumn, Subsection
 from cal_bc.models.tasks import refresh_version_file_details, update_version_file
 from cal_bc.projects.models.project import Project
 
@@ -29,6 +29,22 @@ class ChoiceForm(ModelForm):
         model = Choice
         fields = ["name", "value", "is_selected", "position"]
 
+
+class FieldColumnForm(ModelForm):
+    def clean_column(self):
+        cleaned_data = super().clean()
+        column = cleaned_data.get('column')
+        field = cleaned_data.get('field')
+
+        if column and field:
+            selected_columns = FieldColumn.objects.filter(column_id=column.id, field__row=field.row_id)
+            if self.instance.pk:
+                selected_columns = selected_columns.exclude(pk=self.instance.pk)
+            if selected_columns.exists():
+                raise ValidationError(_("This column was already selected by another field at the same row."))
+
+        return column
+    
 
 class FieldForm(ModelForm):
     def clean_cell(self):
