@@ -1,11 +1,11 @@
 {% load svg %}
 
-{% if form.errors %}
-    <hx-partial hx-target="#field-{{ form.object.field_id }}-errors" class="hidden">
-    {% for field, errors in form.errors.items %}
-        <c-input-error errors=errors/>
-    {% endfor %}
-    </hx-partial>
+{% for field, errors in form.errors.items %}
+    <c-input-error errors=errors hx-on:load="document.querySelector('[aria-describedby=field-{{ object.field.pk }}-errors]').setAttribute('aria-invalid', true)" />
+{% endfor %}
+
+{% if not form.errors %}
+    <span hx-on:load="document.querySelector('[aria-describedby=field-{{ object.field.pk }}-errors]').removeAttribute('aria-invalid')"></span>
 {% endif %}
 
 {% with project=object.project %}

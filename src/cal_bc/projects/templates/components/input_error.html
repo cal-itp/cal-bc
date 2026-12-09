@@ -1,7 +1,9 @@
 {% load svg %}
 
+<c-vars errors />
+
 {% for error in errors %}
-    <p class="my-1 text-red-700 flex items-center">
+    <p class="my-1 text-red-700 flex items-center" {{ attrs }}>
         {% svg 'projects/warning' alt="error" class="h-6 w-auto" %}<span class="ml-2">{{ error }}</span>
     </p>
 {% endfor %}

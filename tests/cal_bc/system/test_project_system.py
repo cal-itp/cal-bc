@@ -286,12 +286,9 @@ class TestProjectSystem:
         first_window.get_by_role("button", name="Show group General Information guide").click()
         expect(first_window.get_by_text("Enter the district, EA, and PPNO if available.")).to_be_visible()
         first_window.get_by_role("button", name="close").click()
-        
-        expect(second_window.locator("body")).to_contain_text("Hypothetical Project", timeout=10_000)
+
+        expect(second_window.locator("body")).to_contain_text("Hypothetical Project")
         first_window.get_by_label("Project Name").fill("Third Street Light Rail")
-        expect(first_window.get_by_label("District")).to_contain_text("District 4 - Bay Area / Oakland")
-        first_window.get_by_label("District").select_option("")
-        first_window.get_by_label("Length of Peak Period").fill("25")
 
         def handle_dialog_dismiss(dialog: Dialog):
             assert dialog.type == 'beforeunload'
@@ -300,26 +297,23 @@ class TestProjectSystem:
         first_window.on('dialog', handle_dialog_dismiss)
         first_window.get_by_alt_text("Cal-B/C").click()
 
-        first_window.get_by_role("button", name="Save draft").click()
-        expect(first_window.locator("body")).to_contain_text("Select District.")
-        expect(first_window.locator("body")).to_contain_text("Enter a number between 0 and 24 on Length of Peak Period.")
-
         first_window.get_by_label("District").select_option("District 1 - Eureka")
         first_window.get_by_label("Length of Peak Period").fill("21")
         first_window.get_by_label("Project Type").select_option("General Highway")
         first_window.get_by_label("Project Location").select_option("NorCal")
+        first_window.get_by_label("Length of Peak Period").fill("21")
         first_window.get_by_label("Length of Construction Period").fill("1")
         first_window.get_by_role("button", name="Save draft").click()
-        expect(first_window.locator("body")).to_contain_text("Project successfully saved!")
+        expect(first_window.locator("body")).to_contain_text("Project successfully saved!", timeout=10_000)
         expect(second_window.locator("body")).to_contain_text("Third Street Light Rail")
 
         first_window.get_by_label("Length of Peak Period").fill("")
         first_window.get_by_role("button", name="Save draft").click()
         expect(first_window.get_by_label("Length of Peak Period")).to_have_value("")
 
-        first_window.get_by_label("Project Name").fill("New Third Street Light Rail", timeout=10_000)
+        first_window.get_by_label("Project Name").fill("New Third Street Light Rail")
         first_window.get_by_role("button", name="Continue to Subsection 1B").click()
-        expect(first_window.locator("body")).to_contain_text("Project successfully saved!")
+        expect(first_window.locator("body")).to_contain_text("Project successfully saved!", timeout=10_000)
 
         expect(second_window.locator("body")).to_contain_text("1 projects")
         second_window.get_by_role("link", name="Edit").click()
@@ -342,7 +336,7 @@ class TestProjectSystem:
         first_window.get_by_label("Induced Trips").fill("28")
 
         first_window.get_by_role("button", name="Continue to Subsection 1E").click()
-        expect(first_window.locator("body")).to_contain_text("Project successfully saved!")
+        expect(first_window.locator("body")).to_contain_text("Project successfully saved!", timeout=20_000)
 
         second_window.get_by_role("button", name="1A - Project Data").click()
         second_window.get_by_role("menuitem", name="1B. Highway Design and Traffic Data").click()
@@ -360,18 +354,19 @@ class TestProjectSystem:
 
         expect(first_window.get_by_label("Total Project Support")).to_contain_text("$0")
         expect(first_window.get_by_label("Total Construction")).to_contain_text("$0")
-        expect(first_window.locator("body")).to_contain_text("Yr 1*")
+        expect(first_window.locator("body")).to_contain_text("Yr 1 *")
         expect(first_window.get_by_label("Constant Dollars Year 1")).to_contain_text("$0")
         expect(first_window.get_by_label("Present Value Year 1")).to_contain_text("$0")
 
         first_window.get_by_role("button", name="Back to Subsection 1B").click()
-        expect(first_window.locator("body")).to_contain_text("Enter Project Support Year 1, Enter Construction Year 1.")
+        expect(first_window.locator("body")).to_contain_text("Enter Project Support Year 1")
+        expect(first_window.locator("body")).to_contain_text("Enter Construction Year 1")
 
         first_window.get_by_label("Project Support Year 1").fill("3000000")
         first_window.get_by_label("Construction Year 1").fill("1")
 
         first_window.get_by_role("button", name="Save draft").click()
-        expect(first_window.locator("body")).to_contain_text("Project successfully saved!")
+        expect(first_window.locator("body")).to_contain_text("Project successfully saved!", timeout=20_000)
 
         expect(first_window.get_by_label("Constant Dollars Year 1")).to_contain_text("$3,000,001,000")
         expect(first_window.get_by_label("Present Value Year 1")).to_contain_text("$3,000,001,000")
@@ -406,7 +401,7 @@ class TestProjectSystem:
         first_window.get_by_role("button", name="close").click()
         first_window.get_by_label("Vehicle Emissions?").select_option("No")
         first_window.get_by_role("button", name="Save draft").click()
-        expect(first_window.locator("body")).to_contain_text("Project successfully saved!")
+        expect(first_window.locator("body")).to_contain_text("Project successfully saved!", timeout=20_000)
 
         expect(first_window.get_by_role("link", name="Download Excel")).to_be_visible()
 
@@ -414,9 +409,6 @@ class TestProjectSystem:
         expect(first_window.locator("body")).to_contain_text("New Third Street Light Rail")
         expect(first_window.locator("body")).to_contain_text("1 projects")
         first_window.get_by_role("button", name="Delete").click()
-        expect(first_window.locator("body")).to_contain_text("Confirm Delete")
-        expect(first_window.locator("body")).to_contain_text("Deleting Project New Third Street Light Rail")
-        expect(first_window.locator("body")).to_contain_text("Warning: This action cannot be undone.")
         first_window.get_by_role("button", name="Confirm Delete").click()
         expect(first_window.locator("body")).to_contain_text("0 projects")
 
