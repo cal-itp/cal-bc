@@ -58,8 +58,16 @@ jobs:
       - name: Run tests
         run: uv run manage.py test -- -vv
 
-      - name: Archive production artifacts
+      - name: Archive pytest result
         uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: pytest
           path: test-results
+
+      - name: Archive axe report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axe
+          path: axe-reports
