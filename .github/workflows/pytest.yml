@@ -47,8 +47,8 @@ jobs:
       - name: Install the project
         run: uv sync --locked --all-extras --dev
 
-      - name: Install Playwright
-        run: uv run playwright install
+      - name: Install Playwright chromium
+        run: uv run playwright install chromium
 
       - name: Copy .env.example to .env
         run: |
