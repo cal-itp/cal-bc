@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14' and platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
@@ -96,7 +96,6 @@ dependencies = [
     { name = "daphne" },
     { name = "dj-svg" },
     { name = "django" },
-    { name = "django-admin-tables" },
     { name = "django-azure-auth" },
     { name = "django-binary-database-files" },
     { name = "django-cotton" },
@@ -144,7 +143,6 @@ requires-dist = [
     { name = "daphne", specifier = ">=4.2.3" },
     { name = "dj-svg", specifier = ">=0.3.1" },
     { name = "django", specifier = ">=6.0.7" },
-    { name = "django-admin-tables", specifier = ">=0.1.4" },
     { name = "django-azure-auth", specifier = ">=2.4.0" },
     { name = "django-binary-database-files", git = "https://github.com/kimetrica/django-binary-database-files?branch=pyup-pin-django-6.1.2" },
     { name = "django-cotton", specifier = ">=2.7.2" },
@@ -670,18 +668,6 @@ wheels = [
 ]
 
 [[package]]
-name = "django-admin-tables"
-version = "0.1.4"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "django" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/94/c6/81c4d448d01dd7d8ae3b8fb8a888f71354b201d05c35d6250bae3f4f0a4a/django_admin_tables-0.1.4.tar.gz", hash = "sha256:1cf5a6ca1b9287a17af8e2c54af8b21b1b001f3a2af267e701f596d3509a8f34", size = 1354232, upload-time = "2026-11-05T12:13:10.281Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/b2/e7/5debf1c5f050dbaef9f278f720a7cc1ae16723a24af058f06cd747e0ef62/django_admin_tables-0.1.4-py3-none-any.whl", hash = "sha256:c699a98998b296a49dc318af436e43599bbee441e12630105e0e9cdd51a33606", size = 75620, upload-time = "2026-11-05T12:13:08.506Z" },
-]
-
-[[package]]
 name = "django-azure-auth"
 version = "2.6.0"
 source = { registry = "https://pypi.org/simple" }
@@ -795,7 +781,7 @@ resolution-markers = [
     "python_full_version < '3.14' and platform_python_implementation != 'PyPy'",
 ]
 dependencies = [
-    { name = "django" },
+    { name = "django", marker = "python_full_version < '3.14'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/81/8c/7093814ce82d29034d339bdf660f6bc0276ccf8c2a31be26fcb0e378caf7/django_hijack-3.7.9.tar.gz", hash = "sha256:b43fb47b2501e230a7343aaae94e1748ee628a16161916e1edc83a52b3924347", size = 14559, upload-time = "2026-10-01T22:00:39.353Z" }
 wheels = [
@@ -812,7 +798,7 @@ resolution-markers = [
     "python_full_version >= '3.14' and platform_python_implementation != 'PyPy'",
 ]
 dependencies = [
-    { name = "django" },
+    { name = "django", marker = "python_full_version >= '3.14'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/23/74/bd2ff01bbc418fc0a1db1243c3bcd89abd26e39ff78bbe72a8cce9febaa8/django_hijack-3.8.0.tar.gz", hash = "sha256:77796c89d09911c9e62e217c167ccf4a859ca1aae1055b6bc205c7380d798fff", size = 14529, upload-time = "2026-10-10T22:11:27.397Z" }
 wheels = [

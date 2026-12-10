@@ -1,11 +1,10 @@
 from functools import partial
 
-import django_admin_tables
 import nested_admin
 from django.contrib import admin
 from django.db import transaction
 
-from cal_bc.models.forms.model import ChoiceForm
+from cal_bc.models.forms.model import ChoiceForm, ChoiceFormSet
 from cal_bc.models.models.model import (
     Choice,
     ChoiceGroup,
@@ -26,11 +25,11 @@ from cal_bc.models.tasks import refresh_version_file
 admin.AdminSite.site_header = "Cal-B/C Admin"
 
 
-class ChoiceInline(django_admin_tables.AdminTablesMixin, nested_admin.SortableHiddenMixin, nested_admin.NestedTabularInline):
+class ChoiceInline(nested_admin.SortableHiddenMixin, nested_admin.NestedTabularInline):
     model = Choice
+    formset = ChoiceFormSet
     form = ChoiceForm
     extra = 0
-    radio_select_exclusive_fields = ["is_selected"]
 
 
 class ChoiceGroupInline(nested_admin.SortableHiddenMixin, nested_admin.NestedTabularInline):
