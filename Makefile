@@ -19,8 +19,8 @@ clear:
 seed:
 	uv run manage.py seed
 
-test: tailwind-build
-	uv run manage.py test
-
 playwright:
 	uv run playwright install chromium
+
+test: tailwind-build playwright
+	uv run manage.py test

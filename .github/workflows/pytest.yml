@@ -52,9 +52,6 @@ jobs:
           cp .env.example .env
           echo "SECRET_KEY=${{ secrets.SECRET_KEY }}" >> .env
 
-      - name: Install Playwright chromium
-        run: make playwright
-
       - name: Run tests
         run: make test
 
