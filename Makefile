@@ -1,3 +1,5 @@
+PYTEST_ARGS:=
+
 migrate:
 	uv run manage.py migrate
 
@@ -23,4 +25,4 @@ playwright:
 	uv run playwright install chromium
 
 test: tailwind-build playwright
-	uv run manage.py test
+	uv run manage.py test -- $(PYTEST_ARGS)
