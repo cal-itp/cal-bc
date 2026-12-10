@@ -7,8 +7,10 @@ start:
 worker:
 	uv run manage.py db_async_worker
 
-tailwind:
+tailwind-build:
 	uv run manage.py tailwind build
+
+tailwind: tailwind-build
 	uv run manage.py tailwind watch
 
 clear:
@@ -17,5 +19,8 @@ clear:
 seed:
 	uv run manage.py seed
 
-test:
+test: tailwind-build
 	uv run manage.py test
+
+playwright:
+	uv run playwright install chromium

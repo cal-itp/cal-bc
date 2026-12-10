@@ -47,16 +47,16 @@ jobs:
       - name: Install the project
         run: uv sync --locked --all-extras --dev
 
-      - name: Install Playwright chromium
-        run: uv run playwright install chromium
-
       - name: Copy .env.example to .env
         run: |
           cp .env.example .env
           echo "SECRET_KEY=${{ secrets.SECRET_KEY }}" >> .env
 
+      - name: Install Playwright chromium
+        run: make playwright
+
       - name: Run tests
-        run: uv run manage.py test -- -vv
+        run: make test
 
       - name: Archive pytest result
         uses: actions/upload-artifact@v4
