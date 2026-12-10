@@ -4,7 +4,7 @@ from django.views.generic import RedirectView, TemplateView
 
 def on_authenticated(authenticated_view, unauthenticated_view):
     def switch(request, *args, **kwargs):
-        if request.user.is_authenticated:
+        if hasattr(request, 'user') and request.user.is_authenticated:
             return authenticated_view(request, *args, **kwargs)
         else:
             return unauthenticated_view(request, *args, **kwargs)
