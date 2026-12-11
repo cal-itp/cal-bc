@@ -2,6 +2,7 @@ import pytest
 
 from cal_bc.models.models.model import (
     Choice,
+    Column,
     Field,
     FieldDisplayType,
     Group,
@@ -181,7 +182,7 @@ class TestModel:
 
     def test_column_group_string_representation(self, group: Group) -> None:
         column_group = group.columngroup_set.create()
-        assert str(column_group) == "Column Group 1"
+        assert str(column_group) == "Column Group: 1"
 
     def test_column_group_with_name_string_representation(self, group: Group) -> None:
         column_group_with_name = group.columngroup_set.create(position=1, name="Initial Costs")
@@ -190,7 +191,16 @@ class TestModel:
     def test_column_string_representation(self, group: Group) -> None:
         column_group = group.columngroup_set.create()
         column = column_group.column_set.create(position=1, name="Project Support")
-        assert str(column) == "2 - Project Support"
+        assert str(column) == "Project Support"
+
+    def test_ordered_group_column_list(self, group: Group) -> None:
+        column_group1 = group.columngroup_set.create(position=0)
+        column_group1.column_set.create(position=0, name="First")
+        column_group1.column_set.create(position=1, name="Second")
+        column_group2 = group.columngroup_set.create(position=1)
+        column_group2.column_set.create(position=0, name="Third")
+        column_group2.column_set.create(position=1, name="Fourth")
+        assert list(Column.objects.filter(column_group__group=group).values_list("name", flat=True)) == ["First", "Second", "Third", "Fourth"]
 
     def test_field_column_string_representation(self, group: Group, field: Field) -> None:
         column_group = group.columngroup_set.create()
