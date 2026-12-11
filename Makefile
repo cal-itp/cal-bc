@@ -1,3 +1,5 @@
+PYTEST_ARGS:=
+
 migrate:
 	uv run manage.py migrate
 
@@ -7,8 +9,10 @@ start:
 worker:
 	uv run manage.py db_async_worker
 
-tailwind:
+tailwind-build:
 	uv run manage.py tailwind build
+
+tailwind: tailwind-build
 	uv run manage.py tailwind watch
 
 clear:
@@ -16,3 +20,9 @@ clear:
 
 seed:
 	uv run manage.py seed
+
+playwright:
+	uv run playwright install chromium
+
+test: tailwind-build playwright
+	uv run manage.py test -- $(PYTEST_ARGS)
