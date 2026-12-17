@@ -4,7 +4,7 @@ from django.template.defaultfilters import floatformat
 from django.utils.translation import gettext as _
 
 from cal_bc.projects.models.project import Input
-from cal_bc.projects.templatetags.percentage import to_decimal, to_percentage
+from cal_bc.projects.utils.percentage import to_decimal, to_percentage
 
 
 class PercentageField(DecimalField):
