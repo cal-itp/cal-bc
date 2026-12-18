@@ -1,7 +1,7 @@
-{% load humanize decorate_value %}
+{% load humanize present_value %}
 
 {% if calculation.value %}
-    {{ calculation.value|decorate_value:field.unit }}
+    {% present_value calculation=calculation is_summary=True  %}
 {% else %}
     {% firstof blank "&nbsp;" %}
 {% endif %}

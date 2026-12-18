@@ -27,7 +27,7 @@
     {% with object|find_calculation_field:field as calculation %}
         {% if field.read_only %}
             <div>
-                <c-calculation blank="" field=field calculation=calculation />
+                <c-calculation field=field calculation=calculation />
             </div>
         {% else %}
             {% with formset|find_formset_field:field as form %}
